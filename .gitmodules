@@ -1,15 +1,18 @@
 [submodule "basisu_c_sys_asset_files"]
 	path = basisu_c_sys_asset_files
 	url = https://github.com/beicause/basisu_c_sys_asset_files
+	update = none
 [submodule "3rdparty/basis_universal"]
 	path = 3rdparty/basis_universal
-	url = https://github.com/BinomialLLC/basis_universal
-	branch = 9bebe16726b3a61c8c213eeee3b7cffb462ef34e
+	url = https://github.com/PSYLOCKE-GG/basis_universal
+	branch = 9d332e6afe85fe4cefc0ef0e49542a1dbad998c9
 [submodule "3rdparty/musl"]
 	path = 3rdparty/musl
 	url = https://git.musl-libc.org/git/musl
 	branch = 9fa28ece75d8a2191de7c5bb53bed224c5947417
+	update = none
 [submodule "3rdparty/emscripten"]
 	path = 3rdparty/emscripten
 	url = https://github.com/emscripten-core/emscripten
 	branch = ce75e06884093bcefb86a6b8fd56a5d62a4cc245
+	update = none
