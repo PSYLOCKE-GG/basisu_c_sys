@@ -63,6 +63,9 @@ jobs:
         with:
           submodules: "true"
 
+      - name: Check out test assets and wasm sources
+        run: git submodule update --init --checkout
+
       - name: Recreate vendored symlinks (Windows)
         if: ${{ runner.os == 'Windows' }}
         shell: bash
@@ -135,6 +138,9 @@ jobs:
         with:
           submodules: "true"
 
+      - name: Check out test assets and wasm sources
+        run: git submodule update --init --checkout
+
       - name: Recreate vendored symlinks (Windows)
         if: ${{ runner.os == 'Windows' }}
         shell: bash
@@ -184,7 +190,7 @@ jobs:
       # for exactly this purpose) plus the native `encoder`/`transcoder`
       # integration tests instead.
       - name: Test ${{matrix.os}}
-        run: cargo test -p basisu_c_sys -p basisu_wasm_libcxx --all-features --release --lib --test encoder --test transcoder
+        run: cargo test -p basisu_c_sys -p basisu_wasm_libcxx --all-features --release --lib --test encoder --test transcoder --test bindings
 
   build-wasm:
     name: Build and test wasm
@@ -197,6 +203,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           submodules: "true"
+
+      - name: Check out test assets and wasm sources
+        run: git submodule update --init --checkout
 
       - name: Install rust toolchain
         run: |

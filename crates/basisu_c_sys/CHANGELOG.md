@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Ship the generated bindings in `src/bindings/`. A build no longer runs bindgen and needs no libclang. The new `bindgen` feature generates them again, and the `bindings` test fails when they differ from the C headers.
+
 ## basisu_c_sys v0.9.1 (2026-09-21)
 
 - Extract the bare-metal wasm32 libc/libc++ compilation into the new `basisu_wasm_libcxx` crate. The wasm build behavior is unchanged.

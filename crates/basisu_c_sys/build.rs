@@ -1,5 +1,7 @@
-//! Build script: generates the bindgen bindings and compiles the vendored
-//! Basis Universal C/C++ sources into static libraries.
+//! Build script: compiles the vendored Basis Universal C/C++ sources into
+//! static libraries. With the `bindgen` feature, it also generates the
+//! bindings from the C headers into `OUT_DIR`, for the `bindings` test to
+//! compare with the bindings in `src/bindings/`.
 
 use std::sync::OnceLock;
 
@@ -108,6 +110,7 @@ fn search_files(dir: impl AsRef<std::path::Path>, extension: &str, results: &mut
 }
 
 fn main() {
+    #[cfg(feature = "bindgen")]
     bindgen();
 
     let is_docs_rs = std::env::var("DOCS_RS").is_ok();
@@ -119,12 +122,15 @@ fn main() {
     println!("cargo::rerun-if-changed=vendored/");
 }
 
+#[cfg(feature = "bindgen")]
 #[derive(Debug)]
 struct MacroTypeCallbacks;
 
+#[cfg(feature = "bindgen")]
 #[derive(Debug)]
 struct WasmBoolRenameCallbacks;
 
+#[cfg(feature = "bindgen")]
 impl bindgen::callbacks::ParseCallbacks for MacroTypeCallbacks {
     fn int_macro(&self, name: &str, _value: i64) -> Option<bindgen::callbacks::IntKind> {
         if name.starts_with("BU_COMP_FLAGS_") {
@@ -142,6 +148,7 @@ impl bindgen::callbacks::ParseCallbacks for MacroTypeCallbacks {
     }
 }
 
+#[cfg(feature = "bindgen")]
 impl bindgen::callbacks::ParseCallbacks for WasmBoolRenameCallbacks {
     fn item_name(&self, item_info: bindgen::callbacks::ItemInfo) -> Option<String> {
         if item_info.name == "wasm_bool_t" {
@@ -152,6 +159,7 @@ impl bindgen::callbacks::ParseCallbacks for WasmBoolRenameCallbacks {
     }
 }
 
+#[cfg(feature = "bindgen")]
 fn bindgen() {
     // rustc-only bare-wasm triples (wasm32v1-none, wasm32-unknown-none) are
     // not valid clang target triples; clang only knows the underlying LLVM
@@ -172,6 +180,7 @@ fn bindgen() {
         .clang_args(clang_target_args)
         .header("vendored/basis_universal/encoder/basisu_wasm_api_common.h")
         .use_core()
+        .formatter(bindgen::Formatter::Prettyplease)
         .allowlist_var("^(BU_QUALITY_.*)$")
         .allowlist_var("^(BU_EFFORT_.*)$")
         .allowlist_var("^(BU_COMP_FLAGS_.*)$")
@@ -192,6 +201,7 @@ fn bindgen() {
         .clang_args(clang_target_args)
         .header("vendored/basis_universal/encoder/basisu_wasm_api.h")
         .use_core()
+        .formatter(bindgen::Formatter::Prettyplease)
         .must_use_type("wasm_bool_t")
         .new_type_alias("Bool32")
         .allowlist_function("^(bu_.*)$")
@@ -211,6 +221,7 @@ fn bindgen() {
         .clang_args(clang_target_args)
         .header("vendored/basis_universal/encoder/basisu_wasm_transcoder_api.h")
         .use_core()
+        .formatter(bindgen::Formatter::Prettyplease)
         .must_use_type("wasm_bool_t")
         .new_type_alias("Bool32")
         .allowlist_function("^(bt_.*)$")
