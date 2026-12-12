@@ -20,7 +20,8 @@ fn bindings_match_the_headers() {
     let mut stale = Vec::new();
     for file in FILES {
         let generated = std::fs::read_to_string(PathBuf::from_iter([env!("OUT_DIR"), file]))
-            .expect("the build script writes the bindings with the bindgen feature");
+            .expect("the build script writes the bindings with the bindgen feature")
+            .replace("\r\n", "\n");
         let path = committed.join(file);
         if std::fs::read_to_string(&path).ok().as_deref() == Some(generated.as_str()) {
             continue;

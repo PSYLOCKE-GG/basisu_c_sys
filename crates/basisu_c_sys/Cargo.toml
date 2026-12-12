@@ -79,6 +79,8 @@ image = {
     "webp",
   ]
 }
+# The transcoder snapshots compare the bytes that this WebP encoder writes.
+image-webp = "=0.2.4"
 insta = "1.47.2"
 
 [build-dependencies]
