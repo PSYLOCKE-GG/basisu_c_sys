@@ -19,6 +19,8 @@ const FLAGS: &[&str] = &[
     // See vendored/basis_universal/transcoder/basisu.h
     // See https://github.com/godotengine/godot/pull/114839
     "-fno-strict-aliasing",
+    // Fuse no multiply and add, so the output is equal on each host and in each profile.
+    "-ffp-contract=off",
 ];
 
 // Disable PVRTC1/2, ATC, FXT1 as wgpu does not support them.
