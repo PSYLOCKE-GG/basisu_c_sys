@@ -184,7 +184,7 @@ jobs:
       # for exactly this purpose) plus the native `encoder`/`transcoder`
       # integration tests instead.
       - name: Test ${{matrix.os}}
-        run: cargo test -p basisu_c_sys -p basisu_wasm_libcxx --all-features --release --lib --test encoder --test transcoder
+        run: cargo test -p basisu_c_sys -p basisu_wasm_libcxx --all-features --release --lib --test encoder --test transcoder --test bindings
 
   build-wasm:
     name: Build and test wasm

@@ -26,6 +26,11 @@ features = [
 rustdoc-args = ["--cfg", "docsrs"]
 
 [[test]]
+name = "bindings"
+path = "tests/bindings.rs"
+required-features = ["bindgen"]
+
+[[test]]
 name = "transcoder"
 path = "tests/transcoder.rs"
 required-features = ["extra", "transcode_default"]
@@ -77,7 +82,10 @@ image = {
 insta = "1.47.2"
 
 [build-dependencies]
-bindgen = "0.72"
+bindgen = { version = "0.72", optional = true, default-features = false, features = [
+  "prettyplease",
+  "runtime",
+] }
 cc = { version = "1.2", features = ["parallel"] }
 
 [target.'cfg(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none")))'.dependencies]
@@ -94,6 +102,9 @@ spin = {
 
 [features]
 default = ["std", "transcode_default"]
+# Generate the bindings from the C headers at build time, for the `bindings`
+# test. It needs libclang.
+bindgen = ["dep:bindgen"]
 encoder = []
 extra = [
   "dep:bitflags",

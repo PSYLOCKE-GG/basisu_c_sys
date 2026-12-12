@@ -27,6 +27,7 @@ crate, which also links them into the final binary.
 - `serde`: Enable `serde` on some structs.
 - `extra`: Enable extra high level encoder and transcoder API that is easier to use with `wgpu-types`.
 - `std`
+- `bindgen`: Generate the bindings from the C headers at build time, for the `bindings` test. It needs libclang. Without it, the crate uses the bindings in `src/bindings/`, so a build needs no libclang.
 
 Feature flags to enable specific transcode target:
 

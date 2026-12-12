@@ -26,7 +26,7 @@ pub mod common {
         reason = "raw bindgen output; the C header carries no doc comments to reproduce"
     )]
     mod generated {
-        include!(concat!(env!("OUT_DIR"), "/basisu_api_common.rs"));
+        include!("bindings/basisu_api_common.rs");
     }
     pub use generated::*;
 }
@@ -48,7 +48,7 @@ pub mod encoder {
         reason = "raw bindgen output; the C header carries no doc comments to reproduce"
     )]
     mod generated {
-        include!(concat!(env!("OUT_DIR"), "/basisu_c_api.rs"));
+        include!("bindings/basisu_c_api.rs");
     }
     pub use generated::*;
     include!("bool32.rs");
@@ -66,7 +66,7 @@ pub mod transcoder {
         reason = "raw bindgen output; the C header carries no doc comments to reproduce"
     )]
     mod generated {
-        include!(concat!(env!("OUT_DIR"), "/basisu_c_transcoder_api.rs"));
+        include!("bindings/basisu_c_transcoder_api.rs");
     }
     pub use generated::*;
     include!("bool32.rs");
