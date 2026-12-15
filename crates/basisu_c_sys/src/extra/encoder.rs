@@ -124,6 +124,29 @@ pub enum BasisuEncodeError {
     /// `bu_compress_texture` failed.
     #[error("bu_compress_texture failed")]
     BuCompressFailed,
+    /// The codec failed to allocate memory. The call can pass later.
+    #[error("Basis Universal failed to allocate memory")]
+    OutOfMemory,
+}
+
+/// The error of a failed `bu_*` call: [`BasisuEncodeError::OutOfMemory`] when the call failed to
+/// allocate, else `failed`.
+fn call_error(failed: BasisuEncodeError) -> BasisuEncodeError {
+    if unsafe { enc_sys::bu_take_alloc_failure() }.is_ok() {
+        BasisuEncodeError::OutOfMemory
+    } else {
+        failed
+    }
+}
+
+/// Fails a later vector allocation of the codec on this thread: the one `allocations` later. Zero
+/// disarms it. A test hook.
+#[cfg(feature = "alloc-fault")]
+pub fn fail_alloc_after(allocations: u64) {
+    unsafe extern "C" {
+        fn bu_test_fail_alloc_after(allocations: u64);
+    }
+    unsafe { bu_test_fail_alloc_after(allocations) };
 }
 
 /// Parameters controlling a [`BasisuEncoder::compress`] call.
@@ -235,7 +258,7 @@ impl BasisuEncoder {
                     )
                     .is_err()
                     {
-                        return Err(BasisuEncodeError::BuSetImageFailed);
+                        return Err(call_error(BasisuEncodeError::BuSetImageFailed));
                     }
                 }
             },
@@ -251,7 +274,7 @@ impl BasisuEncoder {
                     )
                     .is_err()
                     {
-                        return Err(BasisuEncodeError::BuSetImageFailed);
+                        return Err(call_error(BasisuEncodeError::BuSetImageFailed));
                     }
                 }
             },
@@ -295,7 +318,7 @@ impl BasisuEncoder {
                 )
                 .is_err()
                 {
-                    return Err(BasisuEncodeError::BuSetImageFailed);
+                    return Err(call_error(BasisuEncodeError::BuSetImageFailed));
                 }
             },
             SourceImageFormat::Rgba32Float => unsafe {
@@ -309,7 +332,7 @@ impl BasisuEncoder {
                 )
                 .is_err()
                 {
-                    return Err(BasisuEncodeError::BuSetImageFailed);
+                    return Err(call_error(BasisuEncodeError::BuSetImageFailed));
                 }
             },
         }
@@ -329,7 +352,7 @@ impl BasisuEncoder {
             )
             .is_err()
             {
-                return Err(BasisuEncodeError::BuCompressFailed);
+                return Err(call_error(BasisuEncodeError::BuCompressFailed));
             }
             let out_size = enc_sys::bu_comp_params_get_comp_data_size(self.params);
             let out_ptr = enc_sys::bu_comp_params_get_comp_data_ofs(self.params);

@@ -316,3 +316,7 @@ unsafe extern "C" {
         state_handle: u64,
     ) -> Bool32;
 }
+unsafe extern "C" {
+    #[must_use]
+    pub fn bt_take_alloc_failure() -> Bool32;
+}

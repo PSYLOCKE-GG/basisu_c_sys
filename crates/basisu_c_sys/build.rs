@@ -16,7 +16,6 @@ const FLAGS: &[&str] = &[
     "-Wno-array-bounds",
     "-Wno-unused-parameter",
     "-Wno-sign-compare",
-    "-fno-exceptions",
     // Fix gcc optimization issue.
     // See vendored/basis_universal/transcoder/basisu.h
     // See https://github.com/godotengine/godot/pull/114839
@@ -268,6 +267,17 @@ fn compile_basisu_static() {
         build.cpp(is_cpp).std(if is_cpp { "c++17" } else { "c17" });
         for f in FLAGS {
             build.flag_if_supported(f);
+        }
+        // A failed allocation throws std::bad_alloc, and each bu_/bt_ entry turns it into a
+        // failed result. Bare wasm has no unwinder, so an allocation failure aborts there.
+        if is_bare_wasm() {
+            build.flag_if_supported("-fno-exceptions");
+        } else {
+            build.flag_if_supported("-fexceptions");
+            build.flag_if_supported("/EHsc");
+        }
+        if cfg!(feature = "alloc-fault") {
+            build.define("BASISU_ALLOC_FAULT_HOOK", "1");
         }
         for (define, value) in DEFINES {
             build.define(define, *value);

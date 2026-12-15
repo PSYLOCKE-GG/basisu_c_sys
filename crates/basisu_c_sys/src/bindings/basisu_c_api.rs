@@ -68,3 +68,7 @@ unsafe extern "C" {
         low_level_uastc_rdo_or_dct_quality: f32,
     ) -> Bool32;
 }
+unsafe extern "C" {
+    #[must_use]
+    pub fn bu_take_alloc_failure() -> Bool32;
+}

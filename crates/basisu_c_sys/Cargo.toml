@@ -40,6 +40,11 @@ name = "encoder"
 path = "tests/encoder.rs"
 required-features = ["encoder", "extra", "transcode_default"]
 
+[[test]]
+name = "alloc_fault"
+path = "tests/alloc_fault.rs"
+required-features = ["alloc-fault", "encoder", "extra"]
+
 # The wasm test target has `harness = false`: the libtest harness cannot
 # report pass/fail on wasm32-unknown-unknown (std stubs stdout and
 # `process::exit`), so it has a custom entry point (`_start` on wasm) that
@@ -113,6 +118,8 @@ default = ["std", "transcode_default"]
 # test. It needs libclang.
 bindgen = ["dep:bindgen"]
 encoder = []
+# A test hook that fails a later vector allocation of the codec.
+alloc-fault = []
 extra = [
   "dep:bitflags",
   "dep:thiserror",

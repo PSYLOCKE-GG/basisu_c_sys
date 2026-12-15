@@ -75,6 +75,19 @@ pub enum BasisuTranscodeError {
     /// `bt_ktx2_transcode_image_level` failed.
     #[error("`bt_ktx2_transcode_image_level` failed")]
     BtTranscodeImageLevelFailed,
+    /// The codec failed to allocate memory. The call can pass later.
+    #[error("Basis Universal failed to allocate memory")]
+    OutOfMemory,
+}
+
+/// The error of a failed `bt_*` call: [`BasisuTranscodeError::OutOfMemory`] when the call failed
+/// to allocate, else `failed`.
+fn call_error(failed: BasisuTranscodeError) -> BasisuTranscodeError {
+    if unsafe { trans_sys::bt_take_alloc_failure() }.is_ok() {
+        BasisuTranscodeError::OutOfMemory
+    } else {
+        failed
+    }
 }
 
 /// Description of the texture stored in the input KTX2 container.
@@ -165,11 +178,11 @@ impl BasisuTranscoder {
                 return Err(BasisuTranscodeError::EmptyInputData);
             }
             let Some(ktx2_data) = Ktx2Data::new(input.into()) else {
-                return Err(BasisuTranscodeError::LoadKtx2DataFailed);
+                return Err(call_error(BasisuTranscodeError::LoadKtx2DataFailed));
             };
             let ktx2_handle_ptr = u64::from(ktx2_data.ktx2_handle());
             if trans_sys::bt_ktx2_start_transcoding(ktx2_handle_ptr).is_err() {
-                return Err(BasisuTranscodeError::BtStartTranscodingFailed);
+                return Err(call_error(BasisuTranscodeError::BtStartTranscodingFailed));
             }
             let faces = trans_sys::bt_ktx2_get_faces(ktx2_handle_ptr);
             if faces != 1 && faces != 6 {
@@ -312,7 +325,7 @@ impl BasisuTranscoder {
                         )
                         .is_err()
                         {
-                            return Err(BasisuTranscodeError::BtTranscodeImageLevelFailed);
+                            return Err(call_error(BasisuTranscodeError::BtTranscodeImageLevelFailed));
                         }
                         offset += bytes as u64;
                     }
